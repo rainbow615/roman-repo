@@ -3,6 +3,7 @@
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from bs4 import BeautifulSoup
+import requests as request
 import pandas as pd
 from datetime import datetime
 import pytz
@@ -22,27 +23,20 @@ def run_scrape_matchups():
     url = f"https://www.mlb.com/probable-pitchers/{date_str}"
 
     # === Web Driver Setup ===
-    options = Options()
-    options.add_argument("--headless=new")
-    options.add_argument("--disable-gpu")
-    options.add_argument("--no-sandbox")
-    driver = webdriver.Chrome(options=options)
+    #print("Setting up web driver...")
+    #options = Options()
+    #options.add_argument("--headless=new")
+    #options.add_argument("--disable-gpu")
+    #options.add_argument("--no-sandbox")
+    #driver = webdriver.Chrome(options=options)
+    #print("Web driver set up successfully.")
 
     try:
-        driver.get(url)
-        driver.implicitly_wait(5)
-
-        # Scroll to bottom to load all content
-        last_height = driver.execute_script("return document.body.scrollHeight")
-        while True:
-            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-            time.sleep(1.5)
-            new_height = driver.execute_script("return document.body.scrollHeight")
-            if new_height == last_height:
-                break
-            last_height = new_height
-
-        soup = BeautifulSoup(driver.page_source, "html.parser")
+        print("Navigating to URL...")
+        print("Page loaded.")
+        page_source = request.get(url)
+        soup = BeautifulSoup(page_source.content, "html.parser")
+        
         matchups = []
 
         for section in soup.select('div.probable-pitchers__matchup'):
@@ -94,7 +88,8 @@ def run_scrape_matchups():
         return output_path, today
 
     finally:
-        driver.quit()
+        #driver.quit()  # Ensure the driver is closed even if an error occurs
+        print("Web driver closed.")
 
 # === Manual test ===
 if __name__ == "__main__":
@@ -107,3 +102,4 @@ if __name__ == "__main__":
 
     # cd C:\Users\roman\baseball_forecast_project\scraping
     # python scrape_matchups.py
+
